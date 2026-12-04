@@ -1,0 +1,42 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+INSTALL_ROOT=$(pwd); export INSTALL_ROOT
+. "$INSTALL_ROOT/resources.sh"
+SYSTEM_PASSWORD=${SYSTEM_PASSWORD:-systemPassword}
+LEVEL_PASSWORD_ROOT=${LEVEL_PASSWORD_ROOT:-levelPassword}
+currentDate=${CURRENT_DATE:-$(date +%Y-%m-%d)}
+export SYSTEM_PASSWORD LEVEL_PASSWORD_ROOT currentDate
+case "$currentDate" in ????-??-??) ;; *) die 'CURRENT_DATE must be YYYY-MM-DD' ;; esac
+NON_INTERACTIVE=0; NO_LOGIN=0
+for arg in "$@"; do
+    case "$arg" in --non-interactive) NON_INTERACTIVE=1 ;; --no-login) NO_LOGIN=1 ;; *) die "unknown option: $arg" ;; esac
+done
+if [ "$NON_INTERACTIVE" -eq 1 ]; then USER_ID=${USER_ID:-student@example.edu}; else
+    while :; do
+      printf 'Email address: '; IFS= read -r USER_ID
+      printf 'Use %s? (y/n) ' "$USER_ID"; IFS= read -r confirmation
+      [ "$confirmation" = y ] && break
+    done
+fi
+export USER_ID
+for cmd in adduser awk cat chmod chown cp curl cut date find grep gzip httpd id kill ln mkdir mv passwd ps readlink sed sha256sum sleep sort ss stat su tar touch tr; do required "$cmd"; done
+CASE_HASH=$(case_hash); export CASE_HASH
+mkdir -p /etc/profile.d
+cp "$INSTALL_ROOT/profile" /etc/profile
+cp "$INSTALL_ROOT/polylinux-colors.sh" /etc/profile.d/polylinux-colors.sh
+for helper in nextlevel prevlevel operations-validate; do cp "$INSTALL_ROOT/$helper" "/usr/bin/$helper"; chmod 755 "/usr/bin/$helper"; done
+levelnumber=1
+while [ "$levelnumber" -le 10 ]; do
+    levelToBuild="level$levelnumber"; LEVEL_HOME="/home/$levelToBuild"
+    levelPassword="${LEVEL_PASSWORD_ROOT}${levelnumber}"
+    level_HASH=$(printf '%s%s%s%s' "$USER_ID" "$currentDate" "$SYSTEM_PASSWORD" "$levelPassword" | sha256sum | cut -c 1-64)
+    export levelnumber levelToBuild LEVEL_HOME levelPassword level_HASH
+    if ! id "$levelToBuild" >/dev/null 2>&1; then adduser -D -g 'Operations learner' "$levelToBuild"; fi
+    passwd -d "$levelToBuild" >/dev/null 2>&1 || true
+    case "$LEVEL_HOME" in /home/level[1-9]|/home/level10) rm -rf "$LEVEL_HOME" ;; *) die "unsafe home: $LEVEL_HOME" ;; esac
+    mkdir -p "$LEVEL_HOME"
+    sh "$INSTALL_ROOT/$levelToBuild.sh"
+    levelnumber=$((levelnumber + 1))
+done
+if [ "$NO_LOGIN" -eq 0 ]; then exec su -l level1; fi
