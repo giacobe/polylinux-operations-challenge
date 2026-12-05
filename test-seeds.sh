@@ -35,6 +35,24 @@ snapshot() {
 }
 
 generate learner@example.edu 2026-12-03 "$test_root/case"
+for n in 1 2 3 4 5 6 7 8 9 10; do
+  awk 'length($0)!=80 {exit 1}' "$test_root/case/level$n/README.txt"
+  grep -q 'Exercise code:' "$test_root/case/level$n/README.txt"
+done
+[ "$(find "$test_root/case/level1/data/mail/inbox" -type f -name '*.eml' | wc -l)" -eq 6 ]
+[ "$(find "$test_root/case/level1/data/mail/archive" -type f -name '*.eml' | wc -l)" -eq 3 ]
+case_event="EV-$(case_value event 6)"
+case_export="list-$(case_value show 8)"
+matching_receipts=0
+for receipt in $(find "$test_root/case/level2/data/exports" -type f -name '*.receipt'); do
+  if grep -q "^Event ID: $case_event$" "$receipt" &&
+     grep -q "^Export ID: $case_export$" "$receipt" &&
+     grep -q '^Scanner channel: production$' "$receipt" &&
+     grep -q '^Delivery status: received$' "$receipt"; then
+    matching_receipts=$((matching_receipts + 1))
+  fi
+done
+[ "$matching_receipts" -eq 1 ]
 snapshot "$test_root/case" > "$test_root/first"
 generate learner@example.edu 2026-12-03 "$test_root/case"
 snapshot "$test_root/case" > "$test_root/second"

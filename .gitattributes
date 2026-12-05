@@ -1,0 +1,7 @@
+*.sh text eol=lf
+profile text eol=lf
+.profile text eol=lf
+nextlevel text eol=lf
+prevlevel text eol=lf
+operations-validate text eol=lf
+client-payload/** text eol=lf

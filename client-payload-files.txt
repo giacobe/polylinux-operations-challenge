@@ -1,4 +1,5 @@
 install.sh
+.profile
 resources.sh
 level1.sh
 level2.sh

@@ -1,0 +1,36 @@
+#!/bin/sh
+# State capture only. No target state, answer, or comparison is present here.
+set -eu
+level=$(id -un)
+case "$level" in level5|level6|level7|level9) ;; *) echo 'Use this from an action-stage account.' >&2; exit 1 ;; esac
+root="/home/$level"
+case "$level" in
+  level5|level6)
+    [ -d "$root/work" ] || { echo 'work area missing' >&2; exit 1; }
+    ( cd "$root/work"
+      find . -print | LC_ALL=C sort | while IFS= read -r path; do
+        if [ -L "$path" ]; then printf 'L|%s|%s\n' "$path" "$(readlink "$path")";
+        elif [ -d "$path" ]; then printf 'D|%s|%s|%s|%s\n' "$path" "$(stat -c %U "$path")" "$(stat -c %G "$path")" "$(stat -c %a "$path")";
+        elif [ -f "$path" ]; then printf 'F|%s|%s|%s|%s|%s\n' "$path" "$(stat -c %U "$path")" "$(stat -c %G "$path")" "$(stat -c %a "$path")" "$(sha256sum "$path" | cut -c 1-64)";
+        else printf 'X|%s\n' "$path"; fi
+      done
+    ) | sha256sum | cut -c 1-16 ;;
+  level7)
+    # Names are fixed role labels; volatile PIDs are never included in the digest.
+    for role in preview scanner-a scanner-b; do
+      file="$root/data/$role.pid"
+      if [ -r "$file" ]; then
+        pid=$(cat "$file")
+        if [ -r "/proc/$pid/cmdline" ] && tr '\000' ' ' < "/proc/$pid/cmdline" | grep -q "lab12-$role 36000"; then printf '%s|running\n' "$role";
+        else printf '%s|stopped\n' "$role"; fi
+      else printf '%s|missing-record\n' "$role"; fi
+    done | sha256sum | cut -c 1-16 ;;
+  level9)
+    script="$root/work/audit.sh"
+    if [ -x "$script" ]; then
+      for fixture in one two three missing; do
+        output=$("$script" "$root/data/$fixture" 2>&1) && status=0 || status=$?
+        printf '%s|%s|%s\n' "$fixture" "$status" "$output"
+      done
+    else printf 'script|missing-or-not-executable\n'; fi | sha256sum | cut -c 1-16 ;;
+esac

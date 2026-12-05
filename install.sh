@@ -20,12 +20,38 @@ if [ "$NON_INTERACTIVE" -eq 1 ]; then USER_ID=${USER_ID:-student@example.edu}; e
     done
 fi
 export USER_ID
-for cmd in adduser awk cat chmod chown cp curl cut date find grep gzip httpd id kill ln mkdir mv passwd ps readlink sed sha256sum sleep sort ss stat su tar touch tr; do required "$cmd"; done
+for cmd in adduser awk cat chgrp chmod chown cp curl cut date find grep gzip httpd id kill ln mkdir mv passwd ps readlink sed sha256sum sleep sort ss stat su tar touch tr; do required "$cmd"; done
 CASE_HASH=$(case_hash); export CASE_HASH
-mkdir -p /etc/profile.d
+mkdir -p /etc/profile.d /run/polylinux-operations
+rm -f /run/polylinux-operations/ready
+for role in preview scanner-a scanner-b; do
+    pidfile="/home/level7/data/$role.pid"
+    [ -r "$pidfile" ] || continue
+    pid=$(cat "$pidfile")
+    case "$pid" in ''|*[!0-9]*) continue ;; esac
+    if [ -r "/proc/$pid/cmdline" ] &&
+       tr '\000' ' ' < "/proc/$pid/cmdline" | grep -Fq "lab12-$role 36000"; then
+        kill "$pid" || true
+    fi
+done
+for role in production preview; do
+    pidfile="/run/polylinux-operations/httpd-$role.pid"
+    [ -r "$pidfile" ] || continue
+    pid=$(cat "$pidfile")
+    case "$pid" in ''|*[!0-9]*) continue ;; esac
+    if [ -r "/proc/$pid/cmdline" ] &&
+       tr '\000' ' ' < "/proc/$pid/cmdline" | grep -Fq 'httpd -f -p 127.0.0.1:'; then
+        kill "$pid" || true
+    fi
+    rm -f "$pidfile"
+done
+sleep 1
 cp "$INSTALL_ROOT/profile" /etc/profile
 cp "$INSTALL_ROOT/polylinux-colors.sh" /etc/profile.d/polylinux-colors.sh
 for helper in nextlevel prevlevel operations-validate; do cp "$INSTALL_ROOT/$helper" "/usr/bin/$helper"; chmod 755 "/usr/bin/$helper"; done
+if ! id scannerfeed >/dev/null 2>&1; then
+    adduser -D -g 'Admission scanner service' scannerfeed
+fi
 levelnumber=1
 while [ "$levelnumber" -le 10 ]; do
     levelToBuild="level$levelnumber"; LEVEL_HOME="/home/$levelToBuild"
@@ -39,4 +65,5 @@ while [ "$levelnumber" -le 10 ]; do
     sh "$INSTALL_ROOT/$levelToBuild.sh"
     levelnumber=$((levelnumber + 1))
 done
+touch /run/polylinux-operations/ready
 if [ "$NO_LOGIN" -eq 0 ]; then exec su -l level1; fi

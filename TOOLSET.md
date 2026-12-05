@@ -3,7 +3,8 @@
 The proposed `lab12-operations-v1` baseline starts from `basic-unified-nano`
 and adds iproute2 `ss`, curl, and BusyBox `httpd`. Learners use shell navigation,
 `find`, `grep`, `awk`, `tar`, `mv`, `chmod`, `ps`, `kill`, `ss`, `curl`, and POSIX
-shell scripting. The installer additionally requires the commands listed in
+shell scripting. Level 6 uses a real `scannerfeed` account and group; the
+installer requires `adduser` and `chgrp`. The installer additionally requires the commands listed in
 its preflight loop. `operations-validate` uses `stat`, `readlink`, `sha256sum`,
 `sort`, and `/proc`.
 

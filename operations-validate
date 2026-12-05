@@ -28,7 +28,7 @@ case "$level" in
   level9)
     script="$root/work/audit.sh"
     if [ -x "$script" ]; then
-      for fixture in one two missing; do
+      for fixture in one two three missing; do
         output=$("$script" "$root/data/$fixture" 2>&1) && status=0 || status=$?
         printf '%s|%s|%s\n' "$fixture" "$status" "$output"
       done

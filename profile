@@ -1,11 +1,12 @@
 #!/bin/sh
+case "$(id -un)" in level[1-9]|level10) ;; *) return 0 ;; esac
 PS1='\W$ '
 cd "$HOME" || exit 1
 [ ! -f /etc/profile.d/polylinux-colors.sh ] || . /etc/profile.d/polylinux-colors.sh
 clear
-printf '%s\n' '****************************************'
-printf '%s\n' '* POLYLINUX: LINUX OPERATIONS         *'
-printf '%s\n' '* Read README.txt for this stage.      *'
-printf '%s\n' '* nextlevel / prevlevel to navigate.   *'
-printf '%s\n' '****************************************'
+printf '%s\n' '********************************************************************************'
+printf '* %-76s *\n' 'POLYLINUX: LINUX OPERATIONS CHALLENGE'
+printf '* %-76s *\n' 'You are the on-call IT operator for Harbor Hall.'
+printf '* %-76s *\n' 'Read README.txt; use nextlevel and prevlevel to navigate.'
+printf '%s\n' '********************************************************************************'
 cat README.txt
