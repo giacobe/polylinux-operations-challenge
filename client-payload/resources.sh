@@ -5,6 +5,19 @@ derive() { printf '%s:%s' "$level_HASH" "$1" | sha256sum | cut -c 1-64; }
 short() { derive "$1" | cut -c "1-$2"; }
 case_hash() { printf '%s%s%s%s' "$USER_ID" "$currentDate" "$SYSTEM_PASSWORD" "${LEVEL_PASSWORD_ROOT}Case" | sha256sum | cut -c 1-64; }
 case_value() { printf '%s:%s' "$CASE_HASH" "$1" | sha256sum | cut -c "1-$2"; }
+# Stable stage identity is separate from the displayed level number. The sort
+# suffix makes the order unambiguous even if two hash prefixes collide.
+stage_for_slot() {
+    slot=$1
+    case "$slot" in 1|10) printf '%s\n' "$slot"; return ;; [2-9]) ;; *) die "invalid level slot: $slot" ;; esac
+    index=$((slot - 1))
+    stage=2
+    while [ "$stage" -le 9 ]; do
+        key=$(printf '%s:order:%s' "$CASE_HASH" "$stage" | sha256sum | cut -c 1-64)
+        printf '%s %s\n' "$key" "$stage"
+        stage=$((stage + 1))
+    done | LC_ALL=C sort | sed -n "${index}p" | cut -d ' ' -f 2
+}
 exercise_code() { raw=$(printf '%s' "$currentDate" | tr -d '-'); awk -v n="$raw" 'BEGIN { printf "%X", n + 0 }'; }
 init_level() {
     mkdir -p "$LEVEL_HOME/data" "$LEVEL_HOME/work"

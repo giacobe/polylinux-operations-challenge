@@ -1,5 +1,10 @@
 # First variation: concert admission
 
+The numbers below are stable stage IDs for development. Display positions 2-9
+are deterministically permuted by the case seed. Display positions 1 and 10
+always use stages 1 and 10. The external grader must reproduce that mapping
+before comparing each numbered form answer.
+
 | Level | Primary skill | Evidence and action | Answer |
 | --- | --- | --- | --- |
 | 1 | Navigation | Find the ticket manager's scanner email among inbox and archive messages | `INC-` plus 8 lowercase hex characters |
@@ -13,8 +18,7 @@
 | 9 | Scripting | Audit seeded ticket lists for the named event, including missing input | 16 lowercase hex behavior code |
 | 10 | Reporting | Correlate import, batch-impact, and restoration records | `CAUSE-...|integer|REST-...` |
 
-All levels have independent evidence and can be visited in any order. The
-displayed order follows the incident chronology. Discovery stages are 1–4,
+All levels have independent evidence and can be visited in any order. Discovery stages are 1-4,
 8, and 10. Action stages are 5–7 and 9. State capture includes protected
 objects or workers and gives no local correctness judgment.
 

@@ -27,11 +27,14 @@ ls
 
 Use `nextlevel` and `prevlevel` to navigate. Each stage has its own working
 area and evidence, so you may revisit or skip it without an earlier answer.
+The first and final stages stay in place; the eight middle tasks may appear
+in a different order for another participant or exercise date.
 Submit one exact
 answer per level in the external exercise form. Preserve case, punctuation,
 leading zeroes, and pipe separators. There is no VM-side answer checker.
 
-For levels 5, 6, 7, and 9, change the requested VM state, then run:
+For any stage that asks you to change VM state, make the requested change,
+then run:
 
 ```sh
 operations-validate
@@ -50,17 +53,17 @@ requests the local HTTP feed. Use `awk` and shell loops for the audit script.
 
 ## Progressive hints
 
-| Level | First hint | Next hint |
+| Task | First hint | Next hint |
 | --- | --- | --- |
 | 1 | Browse the ticket manager's inbox. | Find the scanner problem for tonight's event; archived emails concern earlier work. |
-| 2 | Read the delivery receipts. | Match event, export, production channel, and received status. |
-| 3 | Filter by tonight's event and export. | Join the missing scanner publication to its import transaction. |
-| 4 | List the compressed history first. | Find the file list approved for production, not a draft or preview. |
-| 5 | Read the approved file list. | Search staging and quarantine for its exact filenames. |
-| 6 | Inspect directory and file modes and groups. | The scannerfeed account needs traversal before it can read the file. |
-| 7 | Compare worker roles with event records. | A rehearsal worker still reads an old ticket list. |
-| 8 | Confirm the listeners with `ss`. | Query both local feeds and match the event and export. |
-| 9 | Read the audit specification. | Filter rows by the event named in each input directory. |
+| Delivery receipts | Read the delivery receipts. | Match event, export, production channel, and received status. |
+| Import journal | Filter by tonight's event and export. | Join the missing scanner publication to its import transaction. |
+| Archive review | List the compressed history first. | Find the file list approved for production, not a draft or preview. |
+| File restoration | Read the approved file list. | Search staging and quarantine for its exact filenames. |
+| Scanner access | Inspect directory and file modes and groups. | The scannerfeed account needs traversal before it can read the file. |
+| Worker isolation | Compare worker roles with event records. | A rehearsal worker still reads an old ticket list. |
+| Local feeds | Confirm the listeners with `ss`. | Query both local feeds and match the event and export. |
+| Audit script | Read the audit specification. | Filter rows by the event named in each input directory. |
 | 10 | Start with the manager's closeout request. | Correlate the import, affected batch, and scanner check files. |
 
 ## Troubleshooting

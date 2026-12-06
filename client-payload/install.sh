@@ -23,16 +23,19 @@ export USER_ID
 for cmd in adduser awk cat chgrp chmod chown cp curl cut date find grep gzip httpd id kill ln mkdir mv passwd ps readlink sed sha256sum sleep sort ss stat su tar touch tr; do required "$cmd"; done
 CASE_HASH=$(case_hash); export CASE_HASH
 mkdir -p /home /etc/profile.d /run/polylinux-operations
+mkdir -p /etc/polylinux-operations/stages
 rm -f /run/polylinux-operations/ready
-for role in preview scanner-a scanner-b; do
-    pidfile="/home/level7/data/$role.pid"
-    [ -r "$pidfile" ] || continue
-    pid=$(cat "$pidfile")
-    case "$pid" in ''|*[!0-9]*) continue ;; esac
-    if [ -r "/proc/$pid/cmdline" ] &&
-       tr '\000' ' ' < "/proc/$pid/cmdline" | grep -Fq "lab12-$role 36000"; then
-        kill "$pid" || true
-    fi
+for slot in 1 2 3 4 5 6 7 8 9 10; do
+    for role in preview scanner-a scanner-b; do
+        pidfile="/home/level$slot/data/$role.pid"
+        [ -r "$pidfile" ] || continue
+        pid=$(cat "$pidfile")
+        case "$pid" in ''|*[!0-9]*) continue ;; esac
+        if [ -r "/proc/$pid/cmdline" ] &&
+           tr '\000' ' ' < "/proc/$pid/cmdline" | grep -Fq "lab12-$role 36000"; then
+            kill "$pid" || true
+        fi
+    done
 done
 for role in production preview; do
     pidfile="/run/polylinux-operations/httpd-$role.pid"
@@ -58,14 +61,17 @@ chmod 700 /home/scannerfeed
 levelnumber=1
 while [ "$levelnumber" -le 10 ]; do
     levelToBuild="level$levelnumber"; LEVEL_HOME="/home/$levelToBuild"
-    levelPassword="${LEVEL_PASSWORD_ROOT}${levelnumber}"
+    stage=$(stage_for_slot "$levelnumber")
+    levelPassword="${LEVEL_PASSWORD_ROOT}${stage}"
     level_HASH=$(printf '%s%s%s%s' "$USER_ID" "$currentDate" "$SYSTEM_PASSWORD" "$levelPassword" | sha256sum | cut -c 1-64)
     export levelnumber levelToBuild LEVEL_HOME levelPassword level_HASH
     if ! id "$levelToBuild" >/dev/null 2>&1; then adduser -D -g 'Operations learner' "$levelToBuild"; fi
     passwd -d "$levelToBuild" >/dev/null 2>&1 || true
     case "$LEVEL_HOME" in /home/level[1-9]|/home/level10) rm -rf "$LEVEL_HOME" ;; *) die "unsafe home: $LEVEL_HOME" ;; esac
     mkdir -p "$LEVEL_HOME"
-    sh "$INSTALL_ROOT/$levelToBuild.sh"
+    printf '%s\n' "$stage" > "/etc/polylinux-operations/stages/$levelToBuild"
+    chmod 644 "/etc/polylinux-operations/stages/$levelToBuild"
+    sh "$INSTALL_ROOT/level$stage.sh"
     levelnumber=$((levelnumber + 1))
 done
 touch /run/polylinux-operations/ready

@@ -2,10 +2,14 @@
 # State capture only. No target state, answer, or comparison is present here.
 set -eu
 level=$(id -un)
-case "$level" in level5|level6|level7|level9) ;; *) echo 'Use this from an action-stage account.' >&2; exit 1 ;; esac
+case "$level" in level[1-9]|level10) ;; *) echo 'Use this from a level account.' >&2; exit 1 ;; esac
+map="/etc/polylinux-operations/stages/$level"
+[ -r "$map" ] || { echo 'Level stage mapping is missing.' >&2; exit 1; }
+stage=$(cat "$map")
+case "$stage" in 5|6|7|9) ;; *) echo 'Use this from an action-stage account.' >&2; exit 1 ;; esac
 root="/home/$level"
-case "$level" in
-  level5|level6)
+case "$stage" in
+  5|6)
     [ -d "$root/work" ] || { echo 'work area missing' >&2; exit 1; }
     ( cd "$root/work"
       find . -print | LC_ALL=C sort | while IFS= read -r path; do
@@ -15,7 +19,7 @@ case "$level" in
         else printf 'X|%s\n' "$path"; fi
       done
     ) | sha256sum | cut -c 1-16 ;;
-  level7)
+  7)
     # Names are fixed role labels; volatile PIDs are never included in the digest.
     for role in preview scanner-a scanner-b; do
       file="$root/data/$role.pid"
@@ -25,7 +29,7 @@ case "$level" in
         else printf '%s|stopped\n' "$role"; fi
       else printf '%s|missing-record\n' "$role"; fi
     done | sha256sum | cut -c 1-16 ;;
-  level9)
+  9)
     script="$root/work/audit.sh"
     if [ -x "$script" ]; then
       for fixture in one two three missing; do
