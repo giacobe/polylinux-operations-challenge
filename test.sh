@@ -5,6 +5,8 @@ cd "$(dirname "$0")"
 USER_ID=learner@example.edu CURRENT_DATE=2026-12-03 SYSTEM_PASSWORD=exercisePassword LEVEL_PASSWORD_ROOT=levelPassword \
   sh ./install.sh --non-interactive --no-login
 [ "$(find /home -maxdepth 1 -type d -name 'level*' | wc -l)" -eq 10 ]
+[ -d /home/scannerfeed ]
+[ "$(stat -c %U /home/scannerfeed)" = scannerfeed ]
 [ ! -e /usr/bin/checklevel ]
 [ -f /run/polylinux-operations/ready ]
 [ -f /root/.profile ]

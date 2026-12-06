@@ -28,6 +28,8 @@ The client allowlist includes root `.profile`; its first-login hook starts
 `install.sh` and a runtime ready marker avoids reinstalling on later root
 logins. The installer puts the learner banner in `/etc/profile`. Generated
 `README.txt` files are fully star-bordered at 80 columns.
+The installer creates `/home` before calling BusyBox `adduser`; this is
+required by the minimal Lab 12 Buildroot baseline.
 
 Current status: revised source. Guest execution, process ownership, local HTTP
 behavior, external expected answers, and exact packaged v86 boot need retesting.

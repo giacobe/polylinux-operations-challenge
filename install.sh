@@ -22,7 +22,7 @@ fi
 export USER_ID
 for cmd in adduser awk cat chgrp chmod chown cp curl cut date find grep gzip httpd id kill ln mkdir mv passwd ps readlink sed sha256sum sleep sort ss stat su tar touch tr; do required "$cmd"; done
 CASE_HASH=$(case_hash); export CASE_HASH
-mkdir -p /etc/profile.d /run/polylinux-operations
+mkdir -p /home /etc/profile.d /run/polylinux-operations
 rm -f /run/polylinux-operations/ready
 for role in preview scanner-a scanner-b; do
     pidfile="/home/level7/data/$role.pid"
@@ -52,6 +52,9 @@ for helper in nextlevel prevlevel operations-validate; do cp "$INSTALL_ROOT/$hel
 if ! id scannerfeed >/dev/null 2>&1; then
     adduser -D -g 'Admission scanner service' scannerfeed
 fi
+mkdir -p /home/scannerfeed
+chown scannerfeed:scannerfeed /home/scannerfeed
+chmod 700 /home/scannerfeed
 levelnumber=1
 while [ "$levelnumber" -le 10 ]; do
     levelToBuild="level$levelnumber"; LEVEL_HOME="/home/$levelToBuild"
