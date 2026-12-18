@@ -1,12 +1,14 @@
 # Lab 12: Linux Operations Challenge
 
-First test variation: concert admission at a fictional venue. The participant
-is the on-call IT operator examining the venue admission server. Ten independent
-level accounts represent stages of one incident. The exercise varies IDs,
-filenames, ports, and answer evidence by learner email and ISO date. The
-sixteen-setting story pool is planned in
-`../docs/lab12-operations-challenge-design.md`; this payload implements only
-the concert setting so far.
+The participant is the on-call IT operator examining a fictional service
+server. Ten independent level accounts represent stages of one incident.
+Sixteen curated settings are defined in `themes.psv`: concert admission,
+movie premiere, marathon check-in, museum opening, restaurant delivery,
+hotel arrivals, library pickup, airline baggage, food pickup, amusement
+park reservations, conference registration, pharmacy pickup, animal
+shelter appointments, election supply logistics, warehouse shipping, and
+bike-share reservations. The exercise varies the setting, IDs, activity,
+filenames, ports, and answer evidence by learner email and ISO date.
 
 `install.sh` accepts `--non-interactive` and `--no-login`. It must run as root
 in the Buildroot guest. The environment accepts `USER_ID`, `CURRENT_DATE`,
@@ -20,6 +22,13 @@ stages 2-9 by `SHA256(CASE_HASH + ":order:" + stage_id)`, breaking ties by
 stage ID. Each stage keeps its own level-password suffix and answer derivation
 regardless of display slot. The installer records each slot's stage ID in a
 root-owned `/etc/polylinux-operations/stages/levelN` file for dispatch only.
+The theme index is the first hexadecimal digit of
+`SHA256(CASE_HASH + ":theme")`, interpreted as 0-15. Row 1 in `themes.psv`
+is index 0. The external grader must reproduce this selection because themed
+file contents affect state codes for the file and permission stages.
+For the fixed vector `learner@example.edu`, `2026-12-03`,
+`exercisePassword`, and `levelPassword`, the theme index is 0 and the
+displayed stage order is `1,2,3,6,4,5,7,9,8,10`.
 `operations-validate` hashes observed state for action stages 5, 6, 7, and 9
 and prints a code for correct and incorrect states alike. External grading
 must reproduce the slot-to-stage mapping before comparing answers. `verify.sh`
@@ -30,7 +39,7 @@ named by `client-payload-files.txt`; package it with Builder2 script 03 using
 `--payload-subdir client-payload`. This works even with Builder2 copies that
 do not interpret the allowlist themselves.
 
-The client allowlist includes root `.profile`; its first-login hook starts
+The client allowlist includes root `.profile` and `themes.psv`; the first-login hook starts
 `install.sh` and a runtime ready marker avoids reinstalling on later root
 logins. The installer puts the learner banner in `/etc/profile`. Generated
 `README.txt` files are fully star-bordered at 80 columns.

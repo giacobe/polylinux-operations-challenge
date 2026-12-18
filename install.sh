@@ -24,9 +24,12 @@ for cmd in adduser awk cat chgrp chmod chown cp curl cut date find grep gzip htt
 CASE_HASH=$(case_hash); export CASE_HASH
 mkdir -p /home /etc/profile.d /run/polylinux-operations
 mkdir -p /etc/polylinux-operations/stages
+load_theme
+printf '%s\n' "$ORG" > /etc/polylinux-operations/organization
+chmod 644 /etc/polylinux-operations/organization
 rm -f /run/polylinux-operations/ready
 for slot in 1 2 3 4 5 6 7 8 9 10; do
-    for role in preview scanner-a scanner-b; do
+    for role in preview station-a station-b scanner-a scanner-b; do
         pidfile="/home/level$slot/data/$role.pid"
         [ -r "$pidfile" ] || continue
         pid=$(cat "$pidfile")
@@ -52,12 +55,12 @@ sleep 1
 cp "$INSTALL_ROOT/profile" /etc/profile
 cp "$INSTALL_ROOT/polylinux-colors.sh" /etc/profile.d/polylinux-colors.sh
 for helper in nextlevel prevlevel operations-validate; do cp "$INSTALL_ROOT/$helper" "/usr/bin/$helper"; chmod 755 "/usr/bin/$helper"; done
-if ! id scannerfeed >/dev/null 2>&1; then
-    adduser -D -g 'Admission scanner service' scannerfeed
+if ! id feedagent >/dev/null 2>&1; then
+    adduser -D -g 'Operations feed service' feedagent
 fi
-mkdir -p /home/scannerfeed
-chown scannerfeed:scannerfeed /home/scannerfeed
-chmod 700 /home/scannerfeed
+mkdir -p /home/feedagent
+chown feedagent:feedagent /home/feedagent
+chmod 700 /home/feedagent
 levelnumber=1
 while [ "$levelnumber" -le 10 ]; do
     levelToBuild="level$levelnumber"; LEVEL_HOME="/home/$levelToBuild"

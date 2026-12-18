@@ -5,6 +5,15 @@ derive() { printf '%s:%s' "$level_HASH" "$1" | sha256sum | cut -c 1-64; }
 short() { derive "$1" | cut -c "1-$2"; }
 case_hash() { printf '%s%s%s%s' "$USER_ID" "$currentDate" "$SYSTEM_PASSWORD" "${LEVEL_PASSWORD_ROOT}Case" | sha256sum | cut -c 1-64; }
 case_value() { printf '%s:%s' "$CASE_HASH" "$1" | sha256sum | cut -c "1-$2"; }
+load_theme() {
+    theme_index=$((0x$(case_value theme 1)))
+    theme_row=$(sed -n "$((theme_index + 1))p" "$INSTALL_ROOT/themes.psv")
+    [ -n "$theme_row" ] || die "missing theme profile $theme_index"
+    IFS='|' read -r THEME_KEY THEME_TITLE ORG DOMAIN LEAD_ROLE PROGRAM_1 PROGRAM_2 PROGRAM_3 PROGRAM_4 SCHEDULE_LABEL SCHEDULE_TIME LIST_LABEL RECORD_LABEL TERMINAL_LABEL SERVICE_LABEL SOURCE_TEAM SIDE_ISSUE LOCATION PREVIEW_LABEL <<EOF
+$theme_row
+EOF
+    export THEME_KEY THEME_TITLE ORG DOMAIN LEAD_ROLE SCHEDULE_LABEL SCHEDULE_TIME LIST_LABEL RECORD_LABEL TERMINAL_LABEL SERVICE_LABEL SOURCE_TEAM SIDE_ISSUE LOCATION PREVIEW_LABEL
+}
 # Stable stage identity is separate from the displayed level number. The sort
 # suffix makes the order unambiguous even if two hash prefixes collide.
 stage_for_slot() {
@@ -21,15 +30,16 @@ stage_for_slot() {
 exercise_code() { raw=$(printf '%s' "$currentDate" | tr -d '-'); awk -v n="$raw" 'BEGIN { printf "%X", n + 0 }'; }
 init_level() {
     mkdir -p "$LEVEL_HOME/data" "$LEVEL_HOME/work"
+    load_theme
     EVENT="EV-$(case_value event 6)"
     SHOW="list-$(case_value show 8)"
     case "$(case_value act 1)" in
-      [0-3]) ACT='North Pier Lights' ;;
-      [4-7]) ACT='Copper Avenue' ;;
-      [8-b]) ACT='The Lanterns' ;;
-      *) ACT='Skyline Echoes' ;;
+      [0-3]) ACT=$PROGRAM_1 ;;
+      [4-7]) ACT=$PROGRAM_2 ;;
+      [8-b]) ACT=$PROGRAM_3 ;;
+      *) ACT=$PROGRAM_4 ;;
     esac
-    DOORS='18:30'
+    DOORS=$SCHEDULE_TIME
     export EVENT SHOW ACT DOORS
 }
 render_box_file() {
@@ -53,11 +63,11 @@ render_box_file() {
 readme() {
     raw="$LEVEL_HOME/.README.raw.$$"
     {
-      printf 'LAB 12: CONCERT ADMISSION\n'
+      printf 'LAB 12: %s\n' "$THEME_TITLE"
       printf 'Level %s | Exercise code: %s\n\n' "$levelnumber" "$(exercise_code)"
-      printf 'You are the on-call IT operator for Harbor Hall.\n'
-      printf 'Event: %s | Act: %s | Doors: %s | Date: %s\n' "$EVENT" "$ACT" "$DOORS" "$currentDate"
-      printf 'Ticket-list export: %s\n\n' "$SHOW"
+      printf 'You are the on-call IT operator for %s.\n' "$ORG"
+      printf 'Event: %s | Activity: %s | %s: %s | Date: %s\n' "$EVENT" "$ACT" "$SCHEDULE_LABEL" "$DOORS" "$currentDate"
+      printf '%s export: %s\n\n' "$LIST_LABEL" "$SHOW"
       printf '%s\n' "$1"
       printf '\nSubmit one exact answer to the external exercise form.\n'
     } > "$raw"

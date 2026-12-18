@@ -7,7 +7,7 @@ for set in one two three; do
   count=$((12 + 0x$(short "$set-count" 1) % 8))
   offset=$((0x$(short "$set-offset" 1) % 4))
   {
-    printf 'ticket_id,status,event\n'
+    printf '%s_id,status,event\n' "$RECORD_LABEL"
     i=1
     while [ "$i" -le "$count" ]; do
       case $(((i + offset) % 4)) in
@@ -20,14 +20,14 @@ for set in one two three; do
     done
   } > "$LEVEL_HOME/data/$set/batches.csv"
 done
-cat > "$LEVEL_HOME/data/audit-spec.txt" <<'EOF'
+cat > "$LEVEL_HOME/data/audit-spec.txt" <<EOF
 Create executable work/audit.sh using #!/bin/sh. It accepts one directory
 argument. Read that directory's event.txt and batches.csv. Count only rows
 for the named event whose status is valid or canceled; ignore void rows,
 other events, and the header. Print valid_count|canceled_count to stdout,
 with no spaces or extra text. Exit 0 when both files are readable; exit 2
 with no stdout when either file is missing. The script must handle a new
-directory with the same format, not only the supplied examples.
+directory with the same $LIST_LABEL format, not only the supplied examples.
 EOF
-readme 'Read data/audit-spec.txt and implement executable work/audit.sh. It should audit any directory with the documented ticket-list files. Run operations-validate and submit its 16-character lowercase hexadecimal state code. That command captures behavior on several inputs and gives no correctness feedback.'
+readme "Read data/audit-spec.txt and implement executable work/audit.sh. It should audit any directory with the documented $LIST_LABEL files. Run operations-validate and submit its 16-character lowercase hexadecimal state code. That command captures behavior on several inputs and gives no correctness feedback."
 finish_level

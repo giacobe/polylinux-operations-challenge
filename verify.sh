@@ -24,15 +24,15 @@ level_value() {
 }
 
 solve_stages() {
-# 1: identify the ticket manager's current scanner email, then read the IT issue.
+# 1: identify the operations lead's current station email, then read the IT issue.
 mail=
 for candidate in "$root"/level1/data/mail/inbox/*.eml; do
-  if grep -q '^Subject: Entrance scanners still show yesterday' "$candidate"; then
-    [ -z "$mail" ] || { echo 'multiple Level 1 scanner emails' >&2; exit 1; }
+  if grep -q '^Subject: Production stations still show previous list$' "$candidate"; then
+    [ -z "$mail" ] || { echo 'multiple Level 1 station emails' >&2; exit 1; }
     mail=$candidate
   fi
 done
-[ -n "$mail" ] || { echo 'Level 1 scanner email missing' >&2; exit 1; }
+[ -n "$mail" ] || { echo 'Level 1 station email missing' >&2; exit 1; }
 printf '1 %s\n' "$(grep -o 'INC-[0-9a-f]*' "$mail" | head -n 1)"
 
 # 2: match all four receipt fields, independently of the directory name.
@@ -42,7 +42,7 @@ found=
 for candidate in $(find "$root/$l2/data/exports" -type f -name '*.receipt' | LC_ALL=C sort); do
   if grep -q "^Event ID: $event$" "$candidate" &&
      grep -q "^Export ID: $export_id$" "$candidate" &&
-     grep -q '^Scanner channel: production$' "$candidate" &&
+     grep -q '^Station channel: production$' "$candidate" &&
      grep -q '^Delivery status: received$' "$candidate"; then
     [ -z "$found" ] || { echo 'multiple Level 2 receipts' >&2; exit 1; }
     found=$candidate
@@ -51,24 +51,24 @@ done
 [ -n "$found" ] || { echo 'Level 2 receipt missing' >&2; exit 1; }
 printf '2 %s\n' "${found#"$root/$l2/data/exports/"}"
 
-# 3: join scanner status to the first failure in its import transaction.
+# 3: join station status to the first failure in its import transaction.
 event=$(level_value 3 'EV-[0-9a-f]*')
 export_id=$(level_value 3 'list-[0-9a-f]*')
-tx=$(awk -F '|' -v e="$event" -v x="$export_id" '$1==e && $2==x && $4=="production-publication-missing" {print $3}' "$root/$l3/data/scanner-sync.psv")
+tx=$(awk -F '|' -v e="$event" -v x="$export_id" '$1==e && $2==x && $4=="production-publication-missing" {print $3}' "$root/$l3/data/station-sync.psv")
 [ -n "$tx" ] || { echo 'Level 3 transaction missing' >&2; exit 1; }
 awk -F '|' -v e="$event" -v x="$export_id" -v t="$tx" '$2==e && $3==x && $4==t && $6=="failed" {print "3 " t "|" $7; exit}' "$root/$l3/data/import-journal.psv"
 
 # 4: inspect archived records and select the one approved for production.
 event=$(level_value 4 'EV-[0-9a-f]*')
 export_id=$(level_value 4 'list-[0-9a-f]*')
-archive="$root/$l4/data/ticket-list-history.tar.gz"
+archive="$root/$l4/data/list-history.tar.gz"
 revision=
 for member in $(tar -tzf "$archive" | grep '^reviews/.*\.txt$'); do
   record=$(tar -xOzf "$archive" "$member")
   if printf '%s\n' "$record" | grep -q "^Event: $event$" &&
-     printf '%s\n' "$record" | grep -q "^Ticket-list export: $export_id$" &&
+     printf '%s\n' "$record" | grep -q " export: $export_id$" &&
      printf '%s\n' "$record" | grep -q '^Review: approved$' &&
-     printf '%s\n' "$record" | grep -q '^Scanner channel: production$'; then
+     printf '%s\n' "$record" | grep -q '^Station channel: production$'; then
     [ -z "$revision" ] || { echo 'multiple Level 4 records' >&2; exit 1; }
     revision=$(printf '%s\n' "$record" | sed -n 's/^Revision: //p')
   fi
@@ -86,7 +86,7 @@ printf '5 %s\n' "$(su $l5 -c operations-validate)"
 
 # 6: repair only the directory and prove the service account can read.
 su $l6 -c "chmod 750 '$root/$l6/work/intake'"
-su scannerfeed -c "cat '$root/$l6/work/intake/admission-list.txt'" >/dev/null
+su feedagent -c "cat '$root/$l6/work/intake/current-list.txt'" >/dev/null
 printf '6 %s\n' "$(su $l6 -c operations-validate)"
 
 # 7: stop only the worker tied to the previous event.
@@ -124,8 +124,8 @@ printf '9 %s\n' "$(su $l9 -c operations-validate)"
 event=$(level_value 10 'EV-[0-9a-f]*')
 export_id=$(level_value 10 'list-[0-9a-f]*')
 cause=$(awk -F '|' -v e="$event" -v x="$export_id" '$2==e && $3==x && $4=="validate" && $5=="failed" {print $6}' "$root/$l10/data/import-events.psv")
-count=$(awk -F, -v e="$event" -v x="$export_id" '$2==e && $3==x && $4=="scanner-list-not-updated" {n++} END {print n+0}' "$root/$l10/data/batch-impact.csv")
-marker=$(awk -F '|' -v e="$event" -v x="$export_id" '$2==e && $3==x && $4=="scanner-feed" && $5=="ready" {print $6}' "$root/$l10/data/restoration-check.psv")
+count=$(awk -F, -v e="$event" -v x="$export_id" '$2==e && $3==x && $4=="station-list-not-updated" {n++} END {print n+0}' "$root/$l10/data/batch-impact.csv")
+marker=$(awk -F '|' -v e="$event" -v x="$export_id" '$2==e && $3==x && $4=="service-feed" && $5=="ready" {print $6}' "$root/$l10/data/restoration-check.psv")
 printf '10 %s|%s|%s\n' "$cause" "$count" "$marker"
 }
 

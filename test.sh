@@ -5,8 +5,8 @@ cd "$(dirname "$0")"
 USER_ID=learner@example.edu CURRENT_DATE=2026-12-03 SYSTEM_PASSWORD=exercisePassword LEVEL_PASSWORD_ROOT=levelPassword \
   sh ./install.sh --non-interactive --no-login
 [ "$(find /home -maxdepth 1 -type d -name 'level*' | wc -l)" -eq 10 ]
-[ -d /home/scannerfeed ]
-[ "$(stat -c %U /home/scannerfeed)" = scannerfeed ]
+[ -d /home/feedagent ]
+[ "$(stat -c %U /home/feedagent)" = feedagent ]
 [ ! -e /usr/bin/checklevel ]
 [ -f /run/polylinux-operations/ready ]
 [ -f /root/.profile ]
@@ -22,8 +22,8 @@ before5=$(su "$l5" -c operations-validate)
 before6=$(su "$l6" -c operations-validate)
 before7=$(su "$l7" -c operations-validate)
 before9=$(su "$l9" -c operations-validate)
-if su scannerfeed -c "cat /home/$l6/work/intake/admission-list.txt" >/dev/null 2>&1; then
-  echo 'scannerfeed unexpectedly read the blocked file before repair' >&2
+if su feedagent -c "cat /home/$l6/work/intake/current-list.txt" >/dev/null 2>&1; then
+  echo 'feedagent unexpectedly read the blocked file before repair' >&2
   exit 1
 fi
 sh ./verify.sh > /tmp/lab12-reference-answers.txt

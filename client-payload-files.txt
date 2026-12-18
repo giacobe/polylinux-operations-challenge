@@ -1,6 +1,7 @@
 install.sh
 .profile
 resources.sh
+themes.psv
 level1.sh
 level2.sh
 level3.sh

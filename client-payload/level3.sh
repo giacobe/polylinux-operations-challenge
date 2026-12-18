@@ -16,10 +16,10 @@ old_tx="TX-O$(short old-transaction 5)"
   printf '08:02|%s|%s|%s|retry|held|E-LATER\n' "$EVENT" "$SHOW" "$tx"
 } > "$LEVEL_HOME/data/import-journal.psv"
 {
-  printf 'event|export|transaction|scanner-result\n'
+  printf 'event|export|transaction|station-result\n'
   printf 'EV-OLD|old-list|%s|published\n' "$old_tx"
   printf '%s|preview-list|%s|test-only\n' "$EVENT" "$preview_tx"
   printf '%s|%s|%s|production-publication-missing\n' "$EVENT" "$SHOW" "$tx"
-} > "$LEVEL_HOME/data/scanner-sync.psv"
-readme "The ticket-list export reached the server, but the production scanners did not receive it. Correlate data/scanner-sync.psv with data/import-journal.psv using event $EVENT and export $SHOW. Find the first failure in the linked transaction, not a later skipped step or a preview run. Submit TX-ID|E-CODE exactly, including uppercase and the pipe."
+} > "$LEVEL_HOME/data/station-sync.psv"
+readme "The $LIST_LABEL export reached the server, but the production $TERMINAL_LABEL devices did not receive it. Correlate data/station-sync.psv with data/import-journal.psv using event $EVENT and export $SHOW. Find the first failure in the linked transaction, not a later skipped step or a $PREVIEW_LABEL run. Submit TX-ID|E-CODE exactly, including uppercase and the pipe."
 finish_level

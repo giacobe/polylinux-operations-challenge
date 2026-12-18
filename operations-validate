@@ -21,7 +21,7 @@ case "$stage" in
     ) | sha256sum | cut -c 1-16 ;;
   7)
     # Names are fixed role labels; volatile PIDs are never included in the digest.
-    for role in preview scanner-a scanner-b; do
+    for role in preview station-a station-b; do
       file="$root/data/$role.pid"
       if [ -r "$file" ]; then
         pid=$(cat "$file")
