@@ -8,66 +8,103 @@ form_url: ""
 
 # Linux Operations Challenge
 
-You are the on-call IT operator for a fictional service organization. The
-organization and its activity are chosen from sixteen settings using your email
-and exercise date. Its production stations still show a previous list, although a
-current list export reached the server. Investigate the import, restore the
-needed files, preserve healthy workers, check the local feed, automate an
-audit, and report the result.
+You are the on-call IT operator for a fictional service organization. A
+production station is using an earlier list even though a current export
+reached the server. Investigate the evidence, make the requested repairs,
+check the local service, and prepare a closeout.
 
-Sign in as root in the PolyLinux browser VM. The installer asks for your email
-and creates ten level accounts. Read `README.txt` in each level home for the
-exact task and answer format. Start with:
+Your email and exercise date select one of sixteen settings. The same inputs
+also determine the order of the eight middle tasks. The opening task and
+closeout stay in place. Every task has its own evidence and can be solved
+without an answer from another task.
+
+## Start and navigate
+
+Log in to the browser VM as `root`. The lab asks you to enter and confirm your
+email address, then opens the first level. At each level, begin with:
 
 ```sh
 pwd
 cat README.txt
-ls
+ls -la
 ```
 
-Use `nextlevel` and `prevlevel` to navigate. Each stage has its own working
-area and evidence, so you may revisit or skip it without an earlier answer.
-The first and final stages stay in place; the eight middle tasks may appear
-in a different order for another participant or exercise date.
-Submit one exact
-answer per level in the external exercise form. Preserve case, punctuation,
-leading zeroes, and pipe separators. There is no VM-side answer checker.
+`README.txt` states the current assignment, the evidence to use, and the
+exact answer format. Use `nextlevel` and `prevlevel` to move between levels;
+you may return to a task later. Submit answers in the form by the **displayed
+level number**, regardless of which task appears there.
 
-For any stage that asks you to change VM state, make the requested change,
-then run:
+## Resources you may encounter
+
+| Resource | What it may contain |
+| --- | --- |
+| `README.txt` | The assignment and required answer format for the current level |
+| `data/` | Emails, receipts, event records, journals, file lists, audit specifications, or service information |
+| `work/` | Files or scripts you may need to repair, move, or create when instructed |
+| `.eml` | An email's sender, recipient, subject, time, and message |
+| `.psv` and `.csv` | Records separated by pipes or commas; read the header to identify columns |
+| `.tar.gz` | An archive of files that you can list and inspect |
+| Local TCP listeners | Service responses available through `127.0.0.1` inside the VM |
+
+The names and contents depend on your selected setting. Use the identifiers
+in your own `README.txt` to distinguish current production evidence from
+older, preview, held, or unrelated records.
+
+## Command toolbox
+
+The examples below show command patterns. Replace uppercase placeholders
+such as `FILE`, `DIRECTORY`, `PORT`, and `PID` with values from your level.
+
+| Purpose | Command pattern |
+| --- | --- |
+| Show your location or files | `pwd`; `ls -la`; `find data -type f` |
+| Read a file | `cat FILE` |
+| Search files by name | `find DIRECTORY -type f -name 'PATTERN'` |
+| Search text in a file or tree | `grep -n 'TEXT' FILE`; `grep -r 'TEXT' DIRECTORY` |
+| Select fields in pipe-separated records | `awk -F '|' '{print $1, $3}' FILE` |
+| Select fields in comma-separated records | `awk -F, '{print $1, $2}' FILE` |
+| List or read an archive | `tar -tzf ARCHIVE`; `tar -xOzf ARCHIVE MEMBER` |
+| Inspect ownership and modes | `ls -ld DIRECTORY`; `ls -l FILE`; `stat FILE` |
+| Move a file or change access | `mv SOURCE DESTINATION`; `chmod MODE DIRECTORY` |
+| Inspect or stop a process | `ps`; `kill PID` |
+| Inspect or query a local service | `ss -ltn`; `curl -i http://127.0.0.1:PORT/` |
+| Make and run a shell script | `chmod +x work/SCRIPT`; `./work/SCRIPT DIRECTORY` |
+
+Read a command's output before deciding what to change. In particular,
+compare every field that the assignment names; matching one identifier may
+still leave several plausible records.
+
+## Changes and validation codes
+
+Some tasks ask you to change files, permissions, processes, or a script.
+Perform the requested change within that level, then run:
 
 ```sh
 operations-validate
 ```
 
-It prints a 16-character code for the state it sees. It does not tell you
-whether your work is correct. Unrequested changes in the controlled work area
-can change the code.
+It prints a 16-character lowercase hexadecimal code for the state it sees.
+The command does not say whether the state is correct. Extra changes to the
+controlled work area can change the code, so preserve unrelated files and
+running services as directed by `README.txt`.
 
-## Command reference
+Other tasks ask you to discover a value or derive a short answer from the
+evidence. Use the format in that level's `README.txt`. Preserve case,
+hyphens, leading zeroes, relative-path spelling, and pipe separators. Submit
+only the answer, without a label or explanation. If you display an answer
+containing `|` in the shell, quote the whole string so the pipe is treated as
+text:
 
-`find` searches files; `grep` filters records; `tar -tzf` lists an archive;
-`tar -xzf` extracts one; `mv` moves files; `chmod` changes modes; `ps` and
-`kill` inspect and signal processes; `ss -ltn` lists TCP listeners; `curl`
-requests the local HTTP feed. Use `awk` and shell loops for the audit script.
+```sh
+printf '%s\n' 'FIELD1|FIELD2'
+```
 
-## Progressive hints
+There is no correctness checker inside the VM. The external form grades
+your submissions.
 
-| Task | First hint | Next hint |
-| --- | --- | --- |
-| 1 | Browse the operations lead's inbox. | Find the production station problem for the current event; archived emails concern earlier work. |
-| Delivery receipts | Read the delivery receipts. | Match event, export, production channel, and received status. |
-| Import journal | Filter by the current event and export. | Join the missing station publication to its import transaction. |
-| Archive review | List the compressed history first. | Find the file list approved for production, not a draft or preview. |
-| File restoration | Read the approved file list. | Search staging and quarantine for its exact filenames. |
-| Service access | Inspect directory and file modes and groups. | The feedagent account needs traversal before it can read the file. |
-| Worker isolation | Compare worker roles with event records. | A preview worker still reads an old list. |
-| Local feeds | Confirm the listeners with `ss`. | Query both local feeds and match the event and export. |
-| Audit script | Read the audit specification. | Filter rows by the event named in each input directory. |
-| 10 | Start with the operations lead's closeout request. | Correlate the import, affected batch, and service check files. |
+## If you reset the VM
 
-## Troubleshooting
-
-If a process or local listener is missing after a VM reset, rerun the
-installer with the same email and date. A browser reset discards your VM
-changes.
+A browser VM reset discards changes you made to files and processes. Sign in
+again using the same email. A run on the same exercise date recreates the
+same theme, task order, and evidence. Read the new `README.txt` before
+continuing if the date has changed.
