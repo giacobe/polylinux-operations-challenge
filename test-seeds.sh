@@ -1,6 +1,7 @@
 #!/bin/sh
 # Source-only deterministic fixture test. No accounts, services, or VM changes.
 set -eu
+umask 022
 cd "$(dirname "$0")"
 INSTALL_ROOT=$(pwd); export INSTALL_ROOT
 . "$INSTALL_ROOT/resources.sh"
