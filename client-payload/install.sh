@@ -19,6 +19,8 @@ if [ "$NON_INTERACTIVE" -eq 1 ]; then USER_ID=${USER_ID:-student@example.edu}; e
       [ "$confirmation" = y ] && break
     done
 fi
+USER_ID=$(printf '%s' "$USER_ID" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | tr '[:upper:]' '[:lower:]')
+[ -n "$USER_ID" ] || die 'email address cannot be empty'
 export USER_ID
 for cmd in adduser awk cat chgrp chmod chown cp curl cut date find grep gzip httpd id kill ln mkdir mv passwd ps readlink sed sha256sum sleep sort ss stat su tar touch tr; do required "$cmd"; done
 CASE_HASH=$(case_hash); export CASE_HASH

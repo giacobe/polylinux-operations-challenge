@@ -10,6 +10,7 @@ trap 'rm -rf "$test_root"' EXIT HUP INT TERM
 
 generate() {
   USER_ID=$1; currentDate=$2; CASE_ROOT=$3
+  USER_ID=$(printf '%s' "$USER_ID" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | tr '[:upper:]' '[:lower:]')
   SYSTEM_PASSWORD=exercisePassword; LEVEL_PASSWORD_ROOT=levelPassword
   SKIP_OWNERSHIP=1; SKIP_LIVE=1
   export USER_ID currentDate CASE_ROOT SYSTEM_PASSWORD LEVEL_PASSWORD_ROOT SKIP_OWNERSHIP SKIP_LIVE
@@ -67,6 +68,9 @@ for receipt in $(find "$test_root/case/level$receipt_slot/data/exports" -type f 
 done
 [ "$matching_receipts" -eq 1 ]
 snapshot "$test_root/case" > "$test_root/first"
+generate ' LEARNER@EXAMPLE.EDU ' 2026-12-03 "$test_root/normalized"
+cmp "$test_root/case/level1/README.txt" "$test_root/normalized/level1/README.txt"
+cmp "$test_root/case/level1/data/mail/inbox/04-"*.eml "$test_root/normalized/level1/data/mail/inbox/04-"*.eml
 generate learner@example.edu 2026-12-03 "$test_root/case"
 second_order=$(cat "$test_root/case"/level*/.stage-id | tr '\n' ' ')
 [ "$first_order" = "$second_order" ]

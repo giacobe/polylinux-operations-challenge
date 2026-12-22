@@ -22,6 +22,8 @@ stages 2-9 by `SHA256(CASE_HASH + ":order:" + stage_id)`, breaking ties by
 stage ID. Each stage keeps its own level-password suffix and answer derivation
 regardless of display slot. The installer records each slot's stage ID in a
 root-owned `/etc/polylinux-operations/stages/levelN` file for dispatch only.
+The installer trims and lowercases the entered email before deriving seeds,
+matching the unified grader's email normalization.
 The theme index is the first hexadecimal digit of
 `SHA256(CASE_HASH + ":theme")`, interpreted as 0-15. Row 1 in `themes.psv`
 is index 0. The external grader must reproduce this selection because themed
@@ -30,7 +32,10 @@ For the fixed vector `learner@example.edu`, `2026-12-03`,
 `exercisePassword`, and `levelPassword`, the theme index is 0 and the
 displayed stage order is `1,2,3,6,4,5,7,9,8,10`.
 `operations-validate` hashes observed state for action stages 5, 6, 7, and 9
-and prints a code for correct and incorrect states alike. External grading
+and prints a code for correct and incorrect states alike. For file and
+permission stages it renders the current account's owner and group as
+`learner`, so the code does not depend on the shuffled display level.
+External grading
 must reproduce the slot-to-stage mapping before comparing answers. `verify.sh`
 and `test.sh` are source-only
 development files, as is `test-seeds.sh`. Run `sh build-client-payload.sh`

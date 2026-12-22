@@ -14,8 +14,13 @@ case "$stage" in
     ( cd "$root/work"
       find . -print | LC_ALL=C sort | while IFS= read -r path; do
         if [ -L "$path" ]; then printf 'L|%s|%s\n' "$path" "$(readlink "$path")";
-        elif [ -d "$path" ]; then printf 'D|%s|%s|%s|%s\n' "$path" "$(stat -c %U "$path")" "$(stat -c %G "$path")" "$(stat -c %a "$path")";
-        elif [ -f "$path" ]; then printf 'F|%s|%s|%s|%s|%s\n' "$path" "$(stat -c %U "$path")" "$(stat -c %G "$path")" "$(stat -c %a "$path")" "$(sha256sum "$path" | cut -c 1-64)";
+        elif [ -d "$path" ] || [ -f "$path" ]; then
+          owner=$(stat -c %U "$path"); group=$(stat -c %G "$path")
+          [ "$owner" != "$level" ] || owner=learner
+          [ "$group" != "$level" ] || group=learner
+          mode=$(stat -c %a "$path")
+          if [ -d "$path" ]; then printf 'D|%s|%s|%s|%s\n' "$path" "$owner" "$group" "$mode";
+          else printf 'F|%s|%s|%s|%s|%s\n' "$path" "$owner" "$group" "$mode" "$(sha256sum "$path" | cut -c 1-64)"; fi
         else printf 'X|%s\n' "$path"; fi
       done
     ) | sha256sum | cut -c 1-16 ;;
